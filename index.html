@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Convite de Casamento | Noivo & Noiva</title>
+    <meta name="description" content="Convite de casamento digital interativo e exclusivo de alto padrão.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- VARIÁVEIS GERAIS --- */
+        :root {
+            --color-bg-main: #f9fbfb; --color-bg-card: #ffffff;
+            --color-petrol: #0f4c5c; --color-petrol-dark: #082a33;
+            --color-gold: #b08d57; --color-text-body: #4a6a74;
+            --font-script: 'Great Vibes', cursive; --font-serif: 'Cormorant Garamond', serif; --font-sans: 'Montserrat', sans-serif;
+            --shadow-soft: 0 10px 30px -10px rgba(15, 76, 92, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--color-bg-main); color: var(--color-text-body); font-family: var(--font-serif); line-height: 1.7; text-align: center; overflow-x: hidden; }
+        h1 { font-family: var(--font-script); font-size: 3.8rem; color: var(--color-petrol); margin-bottom: 20px; line-height: 1.3; font-weight: normal; }
+        h2 { font-family: var(--font-serif); font-size: 1.8rem; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 35px; color: var(--color-petrol); font-weight: 600; position: relative; display: inline-block; }
+        h2::after { content: ''; display: block; width: 40px; height: 1px; background: var(--color-gold); margin: 15px auto 0; opacity: 0.7; }
+        h3 { color: var(--color-petrol); font-weight: 600; margin-bottom: 10px; }
+        p { font-family: var(--font-sans); font-size: 1rem; margin-bottom: 15px; }
+
+        /* --- SISTEMA DE ENVELOPE (CSS CORRIGIDO PARA TOQUE) --- */
+        #envelope-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--color-bg-main); z-index: 9999;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            cursor: pointer;
+            /* A CORREÇÃO ESTÁ AQUI: Força o clique no pai */
+            pointer-events: auto; 
+        }
+        /* Desabilita o roubo de clique pelos filhos */
+        #envelope-overlay > * { pointer-events: none; }
+
+        .envelope-wrapper {
+            position: relative; width: 320px; height: 220px;
+            background: linear-gradient(135deg, var(--color-petrol-dark) 0%, var(--color-petrol) 100%);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4); border-radius: 3px;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .envelope-inner { position: absolute; top: 1px; left: 1px; right: 1px; bottom: 1px; background-color: #eaddc5; clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%); z-index: 1; }
+        .fake-card { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 94%; height: 94%; background: #fff; z-index: 2; box-shadow: 0 -2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; font-family: var(--font-script); color: var(--color-petrol); font-size: 2.5rem; transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        .pocket-left { position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 3; background: linear-gradient(90deg, var(--color-petrol-dark), var(--color-petrol)); clip-path: polygon(0 0, 50% 50%, 0 100%); }
+        .pocket-right { position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 3; background: linear-gradient(-90deg, var(--color-petrol-dark), var(--color-petrol)); clip-path: polygon(100% 0, 50% 50%, 100% 100%); }
+        .pocket-bottom { position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 3; background: linear-gradient(0deg, var(--color-petrol-dark), var(--color-petrol)); clip-path: polygon(0 100%, 50% 50%, 100% 100%); }
+        .flap { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 4; transform-origin: top; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.4s; }
+        .flap-triangle { width: 100%; height: 100%; background: linear-gradient(180deg, var(--color-petrol), var(--color-petrol-dark)); clip-path: polygon(0 0, 100% 0, 50% 52%); }
+        .flap::after { content: ''; position: absolute; top: 52%; left: 0; width: 100%; height: 15px; background: radial-gradient(ellipse at center, rgba(0,0,0,0.2) 0%, transparent 70%); z-index: 3; opacity: 1; transition: opacity 0.4s; }
+        .wax-seal { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 55px; height: 55px; background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b); border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,255,0.3); z-index: 5; display: flex; align-items: center; justify-content: center; color: #7a5c1a; font-size: 1.3rem; border: 3px solid #a67c00; transition: opacity 0.4s ease 0.1s, transform 0.4s ease; }
+        .click-hint { margin-top: 50px; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 3px; font-size: 0.7rem; color: var(--color-petrol); opacity: 0.7; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.4; transform: scale(0.98); } 50% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0.4; transform: scale(0.98); } }
+
+        /* --- ESTADOS DA ANIMAÇÃO --- */
+        .envelope-open .flap { transform: rotateX(180deg); z-index: 0; }
+        .envelope-open .flap::after { opacity: 0; }
+        .envelope-open .wax-seal { opacity: 0; transform: translate(-50%, -70px) scale(0.7); transition-delay: 0s; }
+        .envelope-open .fake-card { transform: translate(-50%, -120px); transition-delay: 0.4s; }
+        .envelope-open .envelope-wrapper { transform: translateY(120vh); opacity: 0; transition: transform 1s ease-in 0.8s, opacity 1s ease 0.8s; }
+        .envelope-open .click-hint { opacity: 0; transition: opacity 0.5s; }
+        .hide-overlay { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+        /* --- LAYOUT GERAL --- */
+        #main-content { opacity: 0; transform: translateY(40px); transition: all 1.5s ease; }
+        .content-visible { opacity: 1 !important; transform: translateY(0) !important; }
+        body::before, body::after { content: ""; position: fixed; width: 300px; height: 300px; background-size: contain; z-index: -1; pointer-events: none; opacity: 0.12; }
+        body::before { top: 0; left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='none' stroke='%230f4c5c' stroke-width='0.5' d='M20,20 C50,40 80,10 100,30 C120,50 150,40 180,60 M30,30 C60,10 90,40 120,20 M40,10 C70,30 100,0 130,20 M100,30 C110,60 130,90 160,100 M120,20 C130,50 150,80 180,90' /%3E%3C/svg%3E"); }
+        body::after { bottom: 0; right: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='none' stroke='%230f4c5c' stroke-width='0.5' d='M200,200 C170,180 140,210 120,190 C100,170 70,180 40,160 M190,190 C160,210 130,180 100,200 M180,210 C150,190 120,220 90,200 M120,190 C110,160 90,130 60,120 M100,200 C90,170 70,140 40,130' /%3E%3C/svg%3E"); transform: rotate(180deg); }
+        .container { max-width: 650px; margin: 0 auto; padding-bottom: 60px; } .section { padding: 70px 20px; } .header-content { padding-top: 60px; padding-bottom: 50px; }
+        .sub-title { font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 3px; font-size: 0.85rem; margin-bottom: 25px; color: var(--color-petrol); opacity: 0.8; }
+        .ampersand { display: block; font-size: 2rem; color: var(--color-gold); margin: 10px 0; font-family: var(--font-script); }
+        .date-highlight { font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-petrol); margin: 40px 0; padding: 25px 0; border-top: 1px solid rgba(176, 141, 87, 0.3); border-bottom: 1px solid rgba(176, 141, 87, 0.3); letter-spacing: 1px; }
+        .date-time { font-size: 1.1rem; font-style: italic; display: block; margin-top: 5px; }
+        .card-style { background: var(--color-bg-card); padding: 45px 30px; border-radius: 6px; margin-bottom: 30px; box-shadow: var(--shadow-soft); border-top: 3px solid var(--color-gold); }
+        .card-icon { font-size: 2.2rem; color: var(--color-petrol); margin-bottom: 20px; opacity: 0.9; }
+        .btn-outline { display: inline-block; margin-top: 20px; padding: 12px 35px; background: transparent; color: var(--color-petrol); border: 1px solid var(--color-petrol); border-radius: 50px; text-decoration: none; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px; font-family: var(--font-sans); font-weight: 600; transition: all 0.3s; }
+        .btn-copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; padding: 12px 25px; background: #f4f7f8; color: var(--color-petrol); border: 1px dashed var(--color-petrol-light); border-radius: 8px; cursor: pointer; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; transition: all 0.2s; width: 100%; max-width: 280px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-copy.copied { background: var(--color-gold); color: #fff; border-color: var(--color-gold); border-style: solid;}
+        .countdown-container { display: flex; justify-content: center; gap: 25px; margin-top: 50px; }
+        .time-number { font-size: 2.2rem; color: var(--color-petrol); font-weight: 600; font-family: var(--font-serif); line-height: 1; }
+        .gift-grid { display: grid; gap: 25px; margin-top: 40px; }
+        footer { margin-top: 60px; font-size: 0.8rem; color: var(--color-petrol-light); opacity: 0.8; font-family: var(--font-sans); letter-spacing: 1px; }
+        @media (max-width: 480px) { h1 { font-size: 3.2rem; } .section { padding: 60px 20px; } .envelope-wrapper { width: 290px; height: 200px; } .countdown-container { gap: 15px; } .time-number { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div id="envelope-overlay">
+        <div class="envelope-wrapper">
+            <div class="envelope-inner"></div>
+            <div class="fake-card">N & N</div>
+            <div class="pocket-left"></div>
+            <div class="pocket-right"></div>
+            <div class="pocket-bottom"></div>
+            <div class="flap">
+                <div class="flap-triangle"></div>
+                <div class="wax-seal"><i class="fas fa-heart"></i></div>
+            </div>
+        </div>
+        <div class="click-hint">Toque em qualquer lugar para abrir</div>
+    </div>
+
+    <div class="container" id="main-content">
+        <header class="section header-content">
+            <div class="sub-title">Com a benção de Deus e de nossos pais</div>
+            <h1>Noivo <span class="ampersand">&</span> Noiva</h1>
+            <div class="date-highlight">Dia de Mês de Ano<br><span class="date-time">às 00:00 horas</span></div>
+            <div class="countdown-container" id="countdown">
+                <div class="time-box"><span class="time-number" id="days">00</span><small>Dias</small></div>
+                <div class="time-box"><span class="time-number" id="hours">00</span><small>Horas</small></div>
+                <div class="time-box"><span class="time-number" id="minutes">00</span><small>Min</small></div>
+                <div class="time-box"><span class="time-number" id="seconds">00</span><small>Seg</small></div>
+            </div>
+        </header>
+        <section class="section">
+            <h2>Nossa Celebração</h2>
+            <p style="font-style: italic; font-size: 1.2rem;">"Frase ou versículo do casal."</p>
+            <div class="card-style">
+                <i class="fas fa-church card-icon"></i><h3>Cerimônia</h3><p>Local e Endereço.</p>
+                <a href="#" class="btn-outline">Ver Localização</a>
+            </div>
+            <div class="card-style">
+                <i class="fas fa-glass-cheers card-icon"></i><h3>Recepção</h3><p>Local e Endereço.</p>
+                <a href="#" class="btn-outline">Ver Localização</a>
+            </div>
+        </section>
+        <section class="section" style="background-color: #f4f8f9;">
+            <i class="fas fa-user-tie card-icon"></i><h2>Dress Code</h2><h3>Passeio Completo</h3><p>Orientação sobre o traje.</p>
+        </section>
+        <section class="section">
+            <h2>Presentes (Pix)</h2>
+            <div class="gift-grid">
+                <div class="card-style" style="padding:30px 20px;margin:0">
+                    <i class="fas fa-gift" style="color:silver;font-size:1.5rem"></i>
+                    <div style="font-weight:600;margin:5px 0">Opção 1</div>
+                    <div style="font-size:1.5rem;color:var(--color-gold);font-weight:700">R$ 100</div>
+                    <button class="btn-copy" data-pix="CODIGO_1"><i class="far fa-copy"></i> Copiar</button>
+                </div>
+                <div class="card-style" style="padding:30px 20px;margin:0;border-color:var(--color-gold)">
+                    <i class="fas fa-star" style="color:var(--color-gold);font-size:1.5rem"></i>
+                    <div style="font-weight:600;margin:5px 0;color:var(--color-gold)">Opção 2</div>
+                    <div style="font-size:1.5rem;color:var(--color-gold);font-weight:700">R$ 200</div>
+                    <button class="btn-copy" data-pix="CODIGO_2"><i class="far fa-copy"></i> Copiar</button>
+                </div>
+            </div>
+        </section>
+        <footer class="section">
+            <a href="https://wa.me/5500000000000" style="background:#25D366;color:white;padding:15px 40px;border-radius:50px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:10px"><i class="fab fa-whatsapp"></i> Confirmar Presença</a>
+            <div style="margin-top:60px;font-size:0.8rem;opacity:0.8"><i class="fas fa-heart" style="color:var(--color-gold)"></i><br>AURUM DIGITAL</div>
+        </footer>
+    </div>
+
+    <script>
+        // SCRIPT OTIMIZADO PARA MOBILE
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('envelope-overlay');
+            const content = document.getElementById('main-content');
+
+            // 1. ANIMAÇÃO DE ABERTURA (Garantida)
+            overlay.addEventListener('click', function(e) {
+                // Previne múltiplos cliques
+                if (this.classList.contains('envelope-open')) return;
+                
+                this.classList.add('envelope-open');
+                // Espera 1.5s da animação e esconde o envelope
+                setTimeout(() => {
+                    this.classList.add('hide-overlay');
+                    content.classList.add('content-visible');
+                }, 1500);
+            }, { once: true }); // Garante que só dispara uma vez
+
+            // 2. COPIAR PIX
+            document.querySelectorAll('.btn-copy').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const code = this.getAttribute('data-pix');
+                    const originalText = this.innerHTML; this.style.width = this.offsetWidth + 'px';
+                    const feedback = () => { this.innerHTML = '<i class="fas fa-check"></i> COPIADO!'; this.classList.add('copied'); setTimeout(() => { this.innerHTML = originalText; this.classList.remove('copied'); this.style.width = 'auto'; }, 3000); };
+                    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(code).then(feedback); } else { const ta = document.createElement('textarea'); ta.value=code; ta.style.position='fixed'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); feedback(); } catch(e){} document.body.removeChild(ta); }
+                });
+            });
+
+            // 3. COUNTDOWN (Data Fixa para Modelo: 31/Dez/2025)
+            const target = new Date(2025, 11, 31, 23, 59, 0).getTime();
+            setInterval(() => {
+                const now = new Date().getTime(), d = target - now;
+                if (d < 0) return;
+                document.getElementById("days").innerText = String(Math.floor(d / (1000 * 60 * 60 * 24))).padStart(2,0);
+                document.getElementById("hours").innerText = String(Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2,0);
+                document.getElementById("minutes").innerText = String(Math.floor((d % (1000 * 60 * 60)) / (1000 * 60))).padStart(2,0);
+                document.getElementById("seconds").innerText = String(Math.floor((d % (1000 * 60)) / 1000)).padStart(2,0);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
